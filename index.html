@@ -69,16 +69,10 @@ footer{border-top:1px solid var(--line);padding:25px 0 38px;color:var(--muted);f
 <section class="hero"><div><div class="eyebrow">Trade smarter. Restock faster.</div><h1>Know the value.<br><span>Make the trade.</span></h1><p>A trading desk for Blox Fruits players. Browse fruit estimates and limited tradable cosmetics, then compare mixed offers before you accept.</p><div class="hero-actions"><a class="btn" href="#values">Explore values ↗</a><a class="btn secondary" href="#calculator">Open trade calculator</a></div></div><aside class="hero-card"><div class="eyebrow">TRADING DESK / 001</div><div class="big">BFR</div><p>Community value tracker · manual updates</p><div class="mini-stats"><div class="mini"><b id="fruitCount">12</b><span>Fruits tracked</span></div><div class="mini"><b>2-sided</b><span>Trade calculator</span></div><div class="mini"><b>Live-ready</b><span>Data architecture</span></div><div class="mini"><b>Community</b><span>Not official values</span></div></div></aside></section>
 <div class="notice"><b>Data transparency:</b> Fruit values in this prototype are still sample estimates. Skin/limited-item values are community snapshots with the source review date shown. They are not official Roblox values and may change quickly. Always verify the exact item and whether it can be transferred in-game.</div>
 <div class="stats"><div class="stat"><span>FRUITS TRACKED</span><strong id="statFruits">12</strong></div><div class="stat"><span>HIGH DEMAND ITEMS</span><strong id="statDemand">4</strong></div><div class="stat"><span>TRADE SIDES</span><strong>2</strong></div><div class="stat"><span>LAST DATA CHECK</span><strong style="font-size:16px">Demo set</strong></div></div>
-<section class="section" id="values"><div class="section-head"><div><div class="eyebrow">MARKET BOARD</div><h2>Find a fruit</h2><div class="sub">Search by fruit name. The catalogue stays hidden until you search.</div></div><span class="pill" id="fruitCount">Search to explore · 43 fruits</span></div>
-<div class="tools"><input class="field search" id="search" placeholder="Search a fruit name…"></div>
-<div class="tablebox"><table id="fruitTable" hidden><thead><tr><th>Fruit</th><th>Rarity</th><th>Est. value</th><th>Demand</th><th>Trend</th><th></th></tr></thead><tbody id="fruitRows"></tbody></table><div class="empty" id="empty">Type at least 2 letters to find a fruit.</div></div>
-</section>
-
-<section class="section" id="skins">
-<div class="section-head"><div><div class="eyebrow">LIMITED COLLECTIBLES</div><h2>Find a skin</h2><div class="sub">Search by skin name. Results appear only when you search, keeping the page compact.</div></div><span class="pill" id="skinCount">Search to explore</span></div>
-<div class="filterbar"><input class="field search" id="skinSearch" placeholder="Search a skin name…"></div>
-<div class="skin-grid" id="skinGrid"><div class="empty">Type at least 2 letters to find a skin.</div></div>
-<div class="source-note">Skin values are community estimates, not official game prices. Check demand and confirm the exact item in-game before trading.</div>
+<section class="section" id="values"><div class="section-head"><div><div class="eyebrow">MARKET BOARD</div><h2>Search fruits &amp; skins</h2><div class="sub">One search for regular fruits and limited skins. Results are labeled by item type.</div></div><span class="pill" id="catalogCount">Search to explore · 43 fruits + skins</span></div>
+<div class="tools"><input class="field search" id="catalogSearch" placeholder="Search any fruit or skin name…"></div>
+<div class="skin-grid" id="catalogResults"><div class="empty">Type at least 2 letters to find fruits and skins.</div></div>
+<div class="source-note">Fruit and skin values are community estimates, not official Roblox prices. Check demand and confirm the exact item in-game before trading.</div>
 </section>
 <section class="section" id="calculator"><div class="section-head"><div><div class="eyebrow">TRADE LAB</div><h2>Trade calculator</h2><div class="sub">Build both sides using search. Add up to four fruits or limited items per side; totals and the trade result update automatically.</div></div><span class="pill">Mixed-item calculator · max 4 each</span></div>
 <div class="tradegrid">
@@ -160,16 +154,7 @@ const skinBaseFruit={"Galaxy Empyrean Kitsune":"Kitsune","Crimson Kitsune":"Kits
 const wikiFileUrl=file=>"https://bloxfruitswiki.org/wiki/Special:Redirect/file/"+encodeURIComponent(file);
 const fruitFallbackUrl=name=>name==="Magnet"?wikiFileUrl("Magnet Fruit.png"):fruitArtUrl(name);
 function skinImageMarkup(item,cls="skin-art"){const file=skinArtFiles[item.name],fallback=fruitFallbackUrl(skinBaseFruit[item.name]||"");const primary=file?wikiFileUrl(file):fallback;if(!primary)return '<span class="'+cls+' img-missing" aria-label="Artwork unavailable">BF</span>';const fallbackAttr=fallback&&primary!==fallback?' data-fallback="'+fallback+'" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback=\'\'}else{this.remove();this.parentElement.classList.add(\'img-missing\');this.parentElement.textContent=\'BF\'}"':' onerror="this.remove();this.parentElement.classList.add(\'img-missing\');this.parentElement.textContent=\'BF\'"';return '<span class="'+cls+'"><img src="'+primary+'" alt="'+item.name+' artwork" loading="lazy"'+fallbackAttr+'></span>';}
-function renderSkins(){const q=document.getElementById("skinSearch").value.trim().toLowerCase(),grid=document.getElementById("skinGrid"),count=document.getElementById("skinCount");if(q.length<2){count.textContent="Search to explore";grid.innerHTML='<div class="empty">Type at least 2 letters to find a skin.</div>';return;}const list=skins.filter(x=>x.name.toLowerCase().includes(q)).sort((a,b)=>(b.value??-1)-(a.value??-1));count.textContent=list.length+" matches";grid.innerHTML=list.slice(0,12).map(x=>'<article class="skin-card">'+skinImageMarkup(x)+'<div class="skin-info"><b>'+x.name+'</b><small>'+x.type+' · '+(x.demand===null?"Demand unquoted":x.demand+"/10 demand")+'</small><div class="skin-meta">'+x.source+' · reviewed '+x.date+' · '+x.trend+'</div></div><div class="skin-value">'+shortVal(x.value)+'</div></article>').join("")||'<div class="empty">No matching skins. Check the spelling or try a shorter search.</div>';}
-document.getElementById("skinSearch").addEventListener("input",renderSkins);
-
 const save=()=>localStorage.setItem("bfruit-demo-fruits",JSON.stringify(fruits));
-const rows=document.getElementById("fruitRows");
-function renderFruits(){const q=document.getElementById("search").value.trim().toLowerCase(),table=document.getElementById("fruitTable"),empty=document.getElementById("empty"),count=document.getElementById("fruitCount");if(q.length<2){table.hidden=true;empty.hidden=false;empty.textContent="Type at least 2 letters to find a fruit.";count.textContent="Search to explore · "+fruits.length+" fruits";return;}let list=fruits.filter(f=>f.name.toLowerCase().includes(q));list.sort((a,b)=>b.value-a.value);rows.innerHTML=list.map(f=>{const img=fruitArtUrl(f.name),fallback=f.name==="Magnet"?fruitFallbackUrl("Magnet"):"";return `<tr><td><div class="fruit"><span class="fruiticon"><img src="${img}" alt="${f.name}" loading="lazy" ${fallback?'data-fallback="'+fallback+'"':''} onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback=''}else{this.remove();this.parentElement.classList.add('img-missing');this.parentElement.textContent='BF'}"></span>${f.name}</div></td><td><span class="tag">${f.rarity}</span></td><td><b>${valueLabel(f.value)}</b></td><td><span class="tag ${f.demand.toLowerCase()}">${f.demand}</span></td><td class="${f.trend==="up"?"up":f.trend==="down"?"down":""}">${f.trend==="up"?"↗ Rising":f.trend==="down"?"↘ Falling":"→ Stable"}</td><td><button class="detail" data-detail="${f.name}">Details</button></td></tr>`;}).join("");table.hidden=list.length===0;empty.hidden=list.length>0;empty.textContent="No fruits match that search. Try another name.";count.textContent=list.length+" matches";document.getElementById("statFruits").textContent=fruits.length;document.getElementById("statDemand").textContent=fruits.filter(f=>f.demand==="Very High"||f.demand==="High").length;}
-document.getElementById("search").addEventListener("input",renderFruits);
-
-document.addEventListener("click",e=>{const d=e.target.closest("[data-detail]");if(d){let f=fruits.find(x=>x.name===d.dataset.detail);alert(f.name+"\nRarity: "+f.rarity+"\nCommunity estimate: "+fmt(f.value)+"\nDemand: "+f.demand+"\n\nDemo data only — verify with community sources.");}});
-
 let allItems=[...fruits.map(f=>({...f,type:"Fruit"})),...skins.filter(s=>s.value!==null).map(s=>({...s,type:"Skin",rarity:"Limited"}))];
 function refreshAllItems(){allItems=[...fruits.map(f=>({...f,type:"Fruit"})),...skins.filter(s=>s.value!==null).map(s=>({...s,type:"Skin",rarity:"Limited"}))];}
 const fruitUrl=item=>fruitArtUrl(item.name);
@@ -177,6 +162,24 @@ const skinFruitMap={"Galaxy Empyrean Kitsune":"kitsune","Crimson Kitsune":"kitsu
 function itemImage(item){if(item.type==="Fruit")return fruitUrl(item);const file=skinArtFiles[item.name];return file?wikiFileUrl(file):fruitFallbackUrl(skinBaseFruit[item.name]||"");}
 function imageMarkup(item){const url=itemImage(item),fallback=item.type==="Skin"?fruitFallbackUrl(skinBaseFruit[item.name]||""):item.name==="Magnet"?fruitFallbackUrl("Magnet"):"";if(!url)return '<span class="item-thumb img-missing" aria-label="Artwork unavailable">BF</span>';const extra=fallback&&url!==fallback?' data-fallback="'+fallback+'"':'',err=' onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback=\'\'}else{this.remove();this.parentElement.classList.add(\'img-missing\');this.parentElement.textContent=\'BF\'}"';return '<span class="item-thumb"><img src="'+url+'" alt="'+item.name+' artwork" loading="lazy"'+extra+err+'></span>';}
 function valueLabel(n){if(n==null)return "No quote";if(n>=1e9)return (n/1e9).toFixed(n%1e9===0?0:2)+"B";if(n>=1e6)return (n/1e6).toFixed(n%1e6===0?0:2)+"M";if(n>=1e3)return (n/1e3).toFixed(n%1e3===0?0:1)+"K";return String(n);}
+function renderCatalog(){
+ const q=document.getElementById("catalogSearch").value.trim().toLowerCase();
+ const grid=document.getElementById("catalogResults"),count=document.getElementById("catalogCount");
+ if(q.length<2){count.textContent="Search to explore · "+fruits.length+" fruits + "+skins.length+" skins";grid.innerHTML='<div class="empty">Type at least 2 letters to find fruits and skins.</div>';return;}
+ const fruitMatches=fruits.filter(x=>x.name.toLowerCase().includes(q)).map(x=>({...x,type:"Fruit"}));
+ const skinMatches=skins.filter(x=>x.name.toLowerCase().includes(q)).map(x=>({...x,type:"Skin",rarity:"Limited"}));
+ const list=[...fruitMatches,...skinMatches].sort((a,b)=>(b.value??-1)-(a.value??-1));
+ count.textContent=list.length+" matches · "+fruitMatches.length+" fruits · "+skinMatches.length+" skins";
+ grid.innerHTML=list.slice(0,30).map(x=>{
+   const meta=x.type==="Fruit"
+     ? (x.rarity+" · "+x.demand+" demand · "+(x.trend==="up"?"Rising":x.trend==="down"?"Falling":"Stable"))
+     : (x.type+" · "+(x.demand===null?"Demand unquoted":x.demand+"/10 demand")+" · "+x.trend);
+   const extra=x.type==="Fruit"?"<div class='skin-meta'>"+meta+"</div>":"<div class='skin-meta'>"+meta+" · "+x.source+" · reviewed "+x.date+"</div>";
+   return '<article class="skin-card">'+imageMarkup(x)+'<div class="skin-info"><b>'+x.name+'</b><small><span class="tag">'+x.type+'</span> · '+(x.rarity||"Limited")+'</small>'+extra+'</div><div class="skin-value">'+shortVal(x.value)+'</div></article>';
+ }).join("")||'<div class="empty">No matching fruits or skins. Check the spelling or try a shorter search.</div>';
+}
+document.getElementById("catalogSearch").addEventListener("input",renderCatalog);
+
 let trade={offer:[],want:[]},pickerSide=null,pickerFilter="All";
 function drawSide(side){
  const el=document.getElementById(side+"Rows");
@@ -218,7 +221,7 @@ document.addEventListener("click",e=>{
  if(remove){trade[remove.dataset.remove].splice(Number(remove.dataset.index),1);drawTrade();}
 });
 const modal=document.getElementById("modal");document.getElementById("adminOpen").onclick=()=>modal.classList.add("open");document.getElementById("closeModal").onclick=()=>modal.classList.remove("open");document.getElementById("enterAdmin").onclick=()=>{modal.classList.remove("open");document.getElementById("adminPanel").classList.toggle("show");document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});};
-document.getElementById("adminAdd").onclick=()=>{let name=document.getElementById("adminName").value.trim(),value=Number(document.getElementById("adminValue").value),demand=document.getElementById("adminDemand").value;if(!name||!Number.isFinite(value)||value<0){alert("Enter a fruit name and a valid non-negative value.");return;}let f=fruits.find(x=>x.name.toLowerCase()===name.toLowerCase());if(f){f.value=value;f.demand=demand;}else fruits.push({name,slug:name.toLowerCase().split(" ").join("-"),rarity:"Rare",value,demand,trend:"flat"});save();refreshAllItems();renderFruits();drawTrade();document.getElementById("adminName").value="";document.getElementById("adminValue").value="";};
-document.getElementById("resetData").onclick=()=>{if(confirm("Reset all local edits and restore the default fruit catalog?")){fruits=defaults.map(x=>({...x}));save();refreshAllItems();renderFruits();drawTrade();}};
-document.getElementById("year").textContent=new Date().getFullYear();renderFruits();renderSkins();drawTrade();
+document.getElementById("adminAdd").onclick=()=>{let name=document.getElementById("adminName").value.trim(),value=Number(document.getElementById("adminValue").value),demand=document.getElementById("adminDemand").value;if(!name||!Number.isFinite(value)||value<0){alert("Enter a fruit name and a valid non-negative value.");return;}let f=fruits.find(x=>x.name.toLowerCase()===name.toLowerCase());if(f){f.value=value;f.demand=demand;}else fruits.push({name,slug:name.toLowerCase().split(" ").join("-"),rarity:"Rare",value,demand,trend:"flat"});save();refreshAllItems();renderCatalog();drawTrade();document.getElementById("adminName").value="";document.getElementById("adminValue").value="";};
+document.getElementById("resetData").onclick=()=>{if(confirm("Reset all local edits and restore the default fruit catalog?")){fruits=defaults.map(x=>({...x}));save();refreshAllItems();renderCatalog();drawTrade();}};
+document.getElementById("year").textContent=new Date().getFullYear();renderCatalog();renderCatalog();drawTrade();
 </script></body></html>
